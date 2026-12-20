@@ -8,6 +8,9 @@ on:
 jobs:
   validate:
     uses: ./.github/workflows/validate.yml
+    permissions:
+      actions: write
+      contents: read
 
   build:
     needs: validate
