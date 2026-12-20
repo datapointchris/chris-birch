@@ -1,8 +1,9 @@
-/* Theme and font preferences. Each theme and font is a [data-theme] or
- * [data-font] rule in global.css, so applying one sets an attribute on
- * <html>. The is:inline script in BaseHead.astro applies the stored
- * choice before first paint. It cannot import, so BaseHead.astro passes
- * it STORAGE_KEY_* and the ids in themes and fonts through define:vars. */
+/* Theme and font preferences. Each theme is a [data-theme] rule in
+ * global.css. Each font's [data-font] rule is built from its entry in
+ * fonts by BaseHead.astro. Applying either sets an attribute on <html>.
+ * The is:inline script in BaseHead.astro applies the stored choice
+ * before first paint. It cannot import, so BaseHead.astro passes it
+ * STORAGE_KEY_* and the ids in themes and fonts through define:vars. */
 
 export interface ThemeDefinition {
 	id: string;
@@ -14,9 +15,15 @@ export interface ThemeDefinition {
 export interface FontDefinition {
 	id: string;
 	name: string;
+	/* The CSS font-family value. A self-hosted font's @font-face in
+	 * global.css declares the first name in it. */
 	family: string;
 	category: 'monospace' | 'sans-serif';
-	source: 'google' | 'self-hosted';
+	/* The stylesheet that declares a hosted font's faces. A self-hosted
+	 * font has none. */
+	stylesheet?: string;
+	/* The font a visitor sees before choosing one. Exactly one entry sets it. */
+	default?: true;
 }
 
 export const STORAGE_KEY_THEME = 'chris-birch:theme';
@@ -51,109 +58,77 @@ export const fonts: FontDefinition[] = [
 		name: 'Ubuntu Mono',
 		family: '"Ubuntu Mono", monospace',
 		category: 'monospace',
-		source: 'google',
+		stylesheet:
+			'https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap',
+		default: true,
 	},
 	{
 		id: 'fira-code',
 		name: 'Fira Code',
 		family: '"Fira Code", monospace',
 		category: 'monospace',
-		source: 'google',
+		stylesheet: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap',
 	},
 	{
 		id: 'jetbrains-mono',
 		name: 'JetBrains Mono',
 		family: '"JetBrains Mono", monospace',
 		category: 'monospace',
-		source: 'google',
+		stylesheet: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap',
 	},
 	{
 		id: 'roboto-mono',
 		name: 'Roboto Mono',
 		family: '"Roboto Mono", monospace',
 		category: 'monospace',
-		source: 'google',
+		stylesheet: 'https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap',
 	},
-	{ id: 'inter', name: 'Inter', family: '"Inter", sans-serif', category: 'sans-serif', source: 'google' },
+	{
+		id: 'inter',
+		name: 'Inter',
+		family: '"Inter", sans-serif',
+		category: 'sans-serif',
+		stylesheet: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap',
+	},
 	{
 		id: 'space-grotesk',
 		name: 'Space Grotesk',
 		family: '"Space Grotesk", sans-serif',
 		category: 'sans-serif',
-		source: 'google',
+		stylesheet: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap',
 	},
-	{ id: 'hack', name: 'Hack', family: '"Hack", monospace', category: 'monospace', source: 'self-hosted' },
-	{
-		id: 'commit-mono',
-		name: 'Commit Mono',
-		family: '"CommitMono", monospace',
-		category: 'monospace',
-		source: 'self-hosted',
-	},
-	{
-		id: 'comic-mono',
-		name: 'Comic Mono',
-		family: '"Comic Mono", monospace',
-		category: 'monospace',
-		source: 'self-hosted',
-	},
-	{
-		id: 'iosevka',
-		name: 'Iosevka',
-		family: '"Iosevka", monospace',
-		category: 'monospace',
-		source: 'self-hosted',
-	},
-	{
-		id: 'meslo',
-		name: 'Meslo LG M',
-		family: '"Meslo LG M", monospace',
-		category: 'monospace',
-		source: 'self-hosted',
-	},
+	{ id: 'hack', name: 'Hack', family: '"Hack", monospace', category: 'monospace' },
+	{ id: 'commit-mono', name: 'Commit Mono', family: '"CommitMono", monospace', category: 'monospace' },
+	{ id: 'comic-mono', name: 'Comic Mono', family: '"Comic Mono", monospace', category: 'monospace' },
+	{ id: 'iosevka', name: 'Iosevka', family: '"Iosevka", monospace', category: 'monospace' },
+	{ id: 'meslo', name: 'Meslo LG M', family: '"Meslo LG M", monospace', category: 'monospace' },
 	{
 		id: 'monaspace-neon',
 		name: 'Monaspace Neon',
 		family: '"Monaspace Neon", monospace',
 		category: 'monospace',
-		source: 'self-hosted',
 	},
 	{
 		id: 'serious-shanns',
 		name: 'Serious Shanns',
 		family: '"Serious Shanns", monospace',
 		category: 'monospace',
-		source: 'self-hosted',
 	},
-	{
-		id: 'comic-shanns',
-		name: 'Comic Shanns',
-		family: '"Comic Shanns", monospace',
-		category: 'monospace',
-		source: 'self-hosted',
-	},
+	{ id: 'comic-shanns', name: 'Comic Shanns', family: '"Comic Shanns", monospace', category: 'monospace' },
 ];
 
-const googleFontUrls: Record<string, string> = {
-	'ubuntu-mono': 'https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&display=swap',
-	'fira-code': 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap',
-	'jetbrains-mono': 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap',
-	'roboto-mono': 'https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap',
-	inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap',
-	'space-grotesk': 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap',
-};
+export const defaultFont: FontDefinition = fonts.find((f) => f.default) ?? fonts[0];
 
-const loadedGoogleFonts = new Set<string>();
-
-function loadGoogleFont(fontId: string) {
-	if (loadedGoogleFonts.has(fontId)) return;
-	const url = googleFontUrls[fontId];
+/* Adds a font's stylesheet to <head> unless a link to it is already
+ * there. BaseHead.astro links the default font's stylesheet on every page. */
+function loadFontStylesheet(font: FontDefinition) {
+	const url = font.stylesheet;
 	if (!url) return;
+	if (document.querySelector(`link[rel="stylesheet"][href="${url}"]`)) return;
 	const link = document.createElement('link');
 	link.rel = 'stylesheet';
 	link.href = url;
 	document.head.appendChild(link);
-	loadedGoogleFonts.add(fontId);
 }
 
 export function applyTheme(themeId: string) {
@@ -165,7 +140,7 @@ export function applyTheme(themeId: string) {
 export function applyFont(fontId: string) {
 	const font = fonts.find((f) => f.id === fontId);
 	if (!font) return;
-	if (font.source === 'google') loadGoogleFont(font.id);
+	loadFontStylesheet(font);
 	document.documentElement.setAttribute('data-font', fontId);
 }
 
@@ -187,20 +162,19 @@ export function getStoredFont(): string | null {
 	return localStorage.getItem(STORAGE_KEY_FONT);
 }
 
-/* Loads the Google Font stylesheet for the stored font. The inline
- * first-paint script in BaseHead.astro sets only the data-font
- * attribute. This runs from the bundled module script BaseHead.astro
- * also loads, which Astro defers until the document has parsed.
- * loadGoogleFont skips a font whose stylesheet it already added. */
-export function hydrateGoogleFontIfNeeded() {
+/* Loads the stylesheet for the stored font. The inline first-paint
+ * script in BaseHead.astro sets only the data-font attribute. This runs
+ * from the bundled module script BaseHead.astro also loads, which Astro
+ * defers until the document has parsed. */
+export function loadStoredFontStylesheet() {
 	const fontId = getStoredFont();
 	if (!fontId) return;
 	const font = fonts.find((f) => f.id === fontId);
-	if (font?.source === 'google') loadGoogleFont(font.id);
+	if (font) loadFontStylesheet(font);
 }
 
 export function initPreferencesInteractive() {
-	hydrateGoogleFontIfNeeded();
+	loadStoredFontStylesheet();
 	window.addEventListener('storage', (e) => {
 		if (e.key === STORAGE_KEY_THEME && e.newValue) applyTheme(e.newValue);
 		if (e.key === STORAGE_KEY_FONT && e.newValue) applyFont(e.newValue);

@@ -14,8 +14,9 @@ than restating it here.
   spell check skip, the code-block theme and diagrams. README § "Posts —
   Markdown and MDX in git, read by nothing but the schema".
 - **The theme and font picker**: why it is vanilla TypeScript, how a
-  theme or font is a CSS rule, the hand-written swatches, adding a theme
-  or font, and the `is:inline` first-paint script in `BaseHead.astro`.
+  theme is a CSS rule and a font's rule is built from the `fonts` list,
+  the hand-written swatches, adding a theme or font, and the
+  `is:inline` first-paint script in `BaseHead.astro`.
   README § "The picker — CSS holds every theme, and the script only
   flips an attribute".
 - **The design tokens**: every color and shadow comes from `global.css`,

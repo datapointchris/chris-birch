@@ -4,7 +4,7 @@
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { SITE_TITLE } from '../consts';
-import { STORAGE_KEY_FONT, STORAGE_KEY_THEME, fonts, themes } from '../scripts/preferences';
+import { STORAGE_KEY_FONT, STORAGE_KEY_THEME, defaultFont, fonts, themes } from '../scripts/preferences';
 
 interface Props {
 	title: string;
@@ -24,6 +24,14 @@ const firstPaint = {
 	themeIds: themes.map((t) => t.id),
 	fontIds: fonts.map((f) => f.id),
 };
+
+// Each font's rule sets --ff-base for its data-font value, built from its
+// entry in fonts. :root[data-font] outranks :root by specificity, so the
+// chosen font wins wherever this tag sits relative to global.css.
+const fontRules = [
+	`:root { --ff-base: ${defaultFont.family}; }`,
+	...fonts.map((f) => `:root[data-font='${f.id}'] { --ff-base: ${f.family}; }`),
+].join('\n');
 ---
 
 <!-- FOUC-prevention: applies stored theme/font before first paint. Must be is:inline.
@@ -38,6 +46,10 @@ const firstPaint = {
 		/* localStorage disabled — fall back to default theme */
 	}
 </script>
+
+<!-- The selectable fonts, and the default font's stylesheet for first paint -->
+<Fragment set:html={`<style>\n${fontRules}\n</style>`} />
+{defaultFont.stylesheet && <link rel="stylesheet" href={defaultFont.stylesheet} />}
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />

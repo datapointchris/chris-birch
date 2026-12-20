@@ -1,7 +1,6 @@
-/* Default font for first paint; theme picker can swap via --ff-base */
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-
-/* ─── Self-hosted fonts (selectable via theme picker) ─── */
+/* ─── Self-hosted fonts (selectable via theme picker) ───
+ * --ff-base and each font's [data-font] rule are built from the fonts
+ * list in src/scripts/preferences.ts by BaseHead.astro. */
 @font-face {
 	font-family: 'Hack';
 	src: url('/fonts/HackNerdFont-Regular.woff2') format('woff2');
@@ -299,8 +298,6 @@ select {
 	--space-s-l: clamp(1.125rem, 0.6467rem + 2.3913vi, 2.5rem);
 
 	/* Typography */
-	--ff-base: 'Ubuntu Mono', monospace;
-
 	--fs-200: clamp(0.75rem, 0.6522rem + 0.0435vi, 0.875rem);
 	--fs-300: clamp(0.9375rem, 0.9158rem + 0.1087vi, 1rem);
 	--fs-400: clamp(1.125rem, 1.0815rem + 0.2174vi, 1.25rem);
@@ -605,50 +602,6 @@ select {
 	--clr-error: #fb4934;
 	--clr-warning: #fabd2f;
 	--clr-success: #b8bb26;
-}
-
-/* ─── Selectable fonts ─── */
-[data-font='ubuntu-mono'] {
-	--ff-base: 'Ubuntu Mono', monospace;
-}
-[data-font='fira-code'] {
-	--ff-base: 'Fira Code', monospace;
-}
-[data-font='jetbrains-mono'] {
-	--ff-base: 'JetBrains Mono', monospace;
-}
-[data-font='roboto-mono'] {
-	--ff-base: 'Roboto Mono', monospace;
-}
-[data-font='inter'] {
-	--ff-base: 'Inter', sans-serif;
-}
-[data-font='space-grotesk'] {
-	--ff-base: 'Space Grotesk', sans-serif;
-}
-[data-font='hack'] {
-	--ff-base: 'Hack', monospace;
-}
-[data-font='commit-mono'] {
-	--ff-base: 'CommitMono', monospace;
-}
-[data-font='comic-mono'] {
-	--ff-base: 'Comic Mono', monospace;
-}
-[data-font='iosevka'] {
-	--ff-base: 'Iosevka', monospace;
-}
-[data-font='meslo'] {
-	--ff-base: 'Meslo LG M', monospace;
-}
-[data-font='monaspace-neon'] {
-	--ff-base: 'Monaspace Neon', monospace;
-}
-[data-font='serious-shanns'] {
-	--ff-base: 'Serious Shanns', monospace;
-}
-[data-font='comic-shanns'] {
-	--ff-base: 'Comic Shanns', monospace;
 }
 
 /* ─── Base elements ─── */

@@ -84,7 +84,7 @@ writes would cost the site Astro's zero-JavaScript default.
 ```css
 [data-theme='blue'] { --base-hue: 260; }                  /* a color theme */
 [data-theme='kanagawa'] { --clr-primary: #16161d; ... }   /* a named theme */
-[data-font='fira-code'] { --ff-base: 'Fira Code', monospace; }
+:root[data-font='fira-code'] { --ff-base: "Fira Code", monospace; }  /* built from fonts */
 ```
 
 - **Color themes rotate `--base-hue` and nothing else.** The palette is
@@ -99,14 +99,18 @@ writes would cost the site Astro's zero-JavaScript default.
   stored id only when it is in `themes` or `fonts`. A random choice
   would have to resolve to a concrete theme before being stored.
 
-Ubuntu Mono is the default font. Every page loads it from Google
-Fonts. Another Google font loads when a visitor picks it, and on each
-page after that. A self-hosted font is a `.woff2` in `public/fonts/`,
-declared by an `@font-face` in `src/styles/global.css`.
+The `fonts` list owns each font. `BaseHead.astro` builds every
+`[data-font]` rule and the `:root` `--ff-base` from it at build time.
+The entry marked `default` is the font a visitor sees first, and every
+page links its `stylesheet`. Another hosted font's `stylesheet` loads
+when a visitor picks it, and on each page after that. A self-hosted
+font has no `stylesheet`. Its `.woff2` sits in `public/fonts/`, and an
+`@font-face` in `src/styles/global.css` declares the first name in its
+`family`.
 
 Adding a theme takes an entry in `themes` and a rule in `global.css`.
-Adding a font takes an entry in `fonts`, a `[data-font]` rule, and
-either a URL in `googleFontUrls` or an `@font-face` with its `.woff2`.
+Adding a font takes an entry in `fonts`, with either its `stylesheet`
+URL or an `@font-face` and its `.woff2`.
 Astro's `fonts` config is not used, because it registers a fixed set at
 build time. A returning visitor's browser holds the id they chose. Renaming a theme
 or font sends them back to the default.
