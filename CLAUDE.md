@@ -43,6 +43,24 @@ than restating it here.
   The generated `.editorconfig` asks for two spaces in every file. No
   formatter settles it, so match the file being edited.
 
+## The hosted font stylesheets have one door
+
+The site fetches nothing from another host except the stylesheets of
+its hosted fonts. Each URL is written once, as the `stylesheet` field of
+its entry in `fonts` in `src/scripts/preferences.ts`.
+
+- **A font the visitor picks** loads through `loadFontStylesheet` in
+  `src/scripts/preferences.ts`. `applyFont` and
+  `loadStoredFontStylesheet` both call it. It skips a URL the page
+  already links.
+- **The default font** is the one exception. `src/components/BaseHead.astro`
+  links `defaultFont.stylesheet` in the static `<head>`, so the font is
+  there before first paint.
+
+No CSS `@import` loads a font, and no other file types a font host's
+URL. So a preconnect, a switch to self-hosting or a failure path goes
+in these two places.
+
 ## The hook and CI config are generated
 
 The pre-commit config, `validate.yml` and several tool configs carry a
