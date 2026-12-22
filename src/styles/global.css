@@ -254,7 +254,6 @@ select {
 	--clr-gray-1000: hsl(0, 0%, 7%);
 
 	/* Transparent grays */
-	--clr-gray-trans-400: hsla(0 0% 100% / 0.5);
 	--clr-gray-trans-500: hsla(0 0% 100% / 0.5);
 	--clr-gray-trans-600: hsla(0 0% 100% / 0.2);
 	--clr-gray-trans-700: hsla(0 0% 50% / 0.5);
