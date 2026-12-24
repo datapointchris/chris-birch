@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The build checks out, installs and builds, then uploads dist, and writes nothing to the repo.
+# The validate job grants its own wider scope below.
+permissions:
+  contents: read
+
 jobs:
   validate:
     uses: ./.github/workflows/validate.yml
