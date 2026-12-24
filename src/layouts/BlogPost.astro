@@ -154,6 +154,20 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				background: transparent;
 			}
 
+			.post__content :global(.diagram) {
+				margin: var(--space-s) 0;
+				padding: var(--space-s);
+				background-color: var(--clr-primary--darker);
+				border-radius: var(--button-border-radius);
+				box-shadow: var(--floating-box);
+				overflow-x: auto;
+			}
+
+			.post__content :global(.diagram svg) {
+				display: block;
+				margin-inline: auto;
+			}
+
 			.post__content :global(blockquote) {
 				margin: var(--space-s) 0;
 				padding: var(--space-xs) var(--space-m);

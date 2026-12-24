@@ -603,6 +603,27 @@ select {
 	--clr-success: #b8bb26;
 }
 
+/* ─── Diagrams (Pele draws every color from these, so a diagram follows the theme) ─── */
+/* --pele-font stays unset: Pele sizes each box for its own sans-serif at build time. */
+.pele {
+	--pele-bg: var(--clr-primary--darker);
+	--pele-fg: var(--clr-text);
+	--pele-muted: var(--clr-subtle);
+	--pele-line: var(--clr-subtle);
+	--pele-surface: var(--clr-primary--lighter);
+	--pele-surface-alt: var(--clr-primary);
+	--pele-border: var(--clr-subtle);
+	--pele-accent: var(--clr-accent);
+	--pele-series-1: var(--clr-accent);
+	--pele-series-2: var(--clr-secondary);
+	--pele-series-3: var(--clr-tertiary);
+	--pele-series-4: var(--clr-info);
+	--pele-series-5: var(--clr-warning);
+	--pele-series-6: var(--clr-success);
+	--pele-series-7: var(--clr-error);
+	--pele-series-8: var(--clr-accent-light);
+}
+
 /* ─── Base elements ─── */
 html {
 	height: 100%;

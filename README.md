@@ -67,8 +67,26 @@ images, and prose styles applied through Astro's `:global()`.
   `.codespellrc` skips it too.
 - **Code blocks use Shiki's `github-dark` under every theme.** It reads
   well across all of them, where `nord` clashes with the warm ones.
-- **Nothing renders diagrams.** A `mermaid` fence is shown as
-  highlighted source.
+- **A `mermaid` fence becomes an inline SVG at build time.** Pele, a
+  Mermaid renderer that needs no browser, draws it from the
+  `mermaidFencesAsSvg` plugin in `astro.config.mjs`. The page ships no
+  diagram script. The fence works the same in `.md` and `.mdx`:
+
+  ````markdown
+  ```mermaid
+  flowchart LR
+    post[A post in git] -->|npm run build| page[A static page]
+  ```
+  ````
+
+  - **When Pele cannot parse a fence, `npm run build` fails.** The
+    error names the post and the line.
+  - **Its colors are `--pele-*` variables.** `global.css` maps them to
+    the theme tokens, so a diagram follows the visitor's theme.
+  - **Its labels stay sans-serif.** Pele sizes each box at build time,
+    before any visitor picks a font.
+  - **Pele reads Mermaid 12.1 syntax with a layout of its own.** A
+    diagram looks a little different from GitHub's preview.
 - **`site` in `astro.config.mjs` is the canonical origin.** Every page's
   canonical link and every feed entry is built from it.
 
