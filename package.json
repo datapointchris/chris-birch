@@ -22,7 +22,8 @@
   },
   "overrides": {
     "fast-xml-builder": "1.1.7",
-    "smol-toml": "1.7.1"
+    "smol-toml": "1.7.1",
+    "domutils": "4.1.0"
   },
   "allowScripts": {
     "esbuild": false,
