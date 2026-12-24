@@ -69,5 +69,7 @@ marker comment saying they are generated from a shared template.
 regeneration overwrites a hand edit to any of them. A hook only this
 repo needs goes in a `.pre-commit-config.yaml` section opened by a
 `# > custom:after:all - <reason>` comment. Regeneration keeps that
-section, and CI does not run it. `.codespellrc` and
+section, and CI does not run it. `validate.yml` has such a section
+too. It holds the Site build job that runs `npm run build` on a pull
+request, and regeneration keeps it. `.codespellrc` and
 `.markdownlintignore` carry no marker and belong to this repo.

@@ -154,7 +154,9 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg  # file checks,
 it on every push to `main`. None of them formats, lints or type-checks
 the Astro, TypeScript or CSS.
 
-`npm run build` is the one gate on the code. `astro build` does not
+`npm run build` is the one gate on the code. `validate.yml` runs it on
+every pull request, in its Site build job. `deploy.yml` runs it on a
+push to `main`. `astro build` does not
 type-check. `astro check` would, but neither `@astrojs/check` nor
 `typescript` is a dependency. The strict `tsconfig.json` is enforced by nothing but an
 editor.

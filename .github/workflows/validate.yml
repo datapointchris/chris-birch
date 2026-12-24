@@ -643,3 +643,23 @@ jobs:
           -H "Authorization: Bearer $GH_TOKEN"
           -H "Accept: application/vnd.github+json"
           "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel"
+
+# > custom:after:all - the site build, on a pull request
+  # deploy.yml calls this workflow on a push to main and then builds the site
+  # itself, so this job runs only for a pull request. It sets its own
+  # permissions because the workflow grants actions: write, and npm ci runs
+  # dependency code.
+  site-build:
+    name: "Site build"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --strict-allow-scripts
+      - run: npm run build
