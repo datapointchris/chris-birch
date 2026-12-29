@@ -58,8 +58,10 @@ post and each field that failed. The deploy runs the same
 A post is a `.md` or `.mdx` file in `src/content/blog/`. Its id is its
 path under that directory without the extension. It is served at
 `/blog/<id>/` and listed in `/rss.xml`. `src/layouts/BlogPost.astro`
-renders it with a 3D-text title, neumorphic shadows on code blocks and
-images, and prose styles applied through Astro's `:global()`.
+renders it with a 3D-text title, and wraps the body in `class="prose"`.
+The one `.prose` block in `src/styles/global.css` styles every rendered
+element, with neumorphic shadows on code blocks and images. It caps a
+line at `68ch` with 1.7 leading.
 
 - **No spell check or Markdown lint reads a post.**
   `.markdownlintignore` skips `src/content/`, because doc-oriented rules
