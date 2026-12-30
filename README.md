@@ -170,23 +170,48 @@ pre-commit install --hook-type pre-commit --hook-type commit-msg  # file checks,
 ```
 
 `.pre-commit-config.yaml` lists the hooks. They are generic file checks.
-`validate.yml` runs them on every pull request, and `deploy.yml` calls
+`validate.yml` runs them on every pull request, and `release.yml` calls
 it on every push to `main`. None of them formats, lints or type-checks
 the Astro, TypeScript or CSS.
 
 `npm run build` is the one gate on the code. `validate.yml` runs it on
-every pull request, in its Site build job. `deploy.yml` runs it on a
+every pull request, in its Site build job. `release.yml` runs it on a
 push to `main`. `astro build` does not
 type-check. `astro check` would, but neither `@astrojs/check` nor
 `typescript` is a dependency. The strict `tsconfig.json` is enforced by nothing but an
 editor.
 
-## Deployment — the workflow ends at an artifact
+## Deployment — each push to `main` releases a signed Caddy image
 
-A push to `main` runs `.github/workflows/deploy.yml`. Its first job
-calls `validate.yml`. The build job `needs:` that job. A push that
-fails a hook builds nothing. The build job runs `npm ci` and
-`npm run build`, then uploads `dist/` as an artifact named `dist`.
+A push to `main` runs `.github/workflows/release.yml`. Its first job
+calls `validate.yml`. The release job `needs:` that job, so a push that
+fails a hook releases nothing.
 
-Nothing in this repository copies `dist/` onto a server. `dist/` is
-plain static files. Any web server can serve it.
+The release job calls the shared `static-site-release.yml` workflow in
+`datapointchris/reusable-workflows`, pinned at `v1`. That workflow
+does each of these in turn:
+
+- runs `npm ci` and `npm run build` on the Node the runner image
+  carries, since it sets up no Node of its own
+- indexes `dist/` with Pagefind, into `dist/pagefind/`
+- copies `dist/` into a Caddy image that runs as uid 10057, and pushes
+  it to `ghcr.io/datapointchris/chris-birch/web`
+- pushes the Kubernetes Deployment and Service that run the image to
+  `ghcr.io/datapointchris/chris-birch/manifests:<version>`
+- signs the manifests keylessly with the workflow's GitHub identity
+- tags the commit `v<version>`
+
+The version is `1.<n>.0`, where `n` counts the commits on `main`'s
+first-parent line.
+
+The image's Caddy serves `dist/` at the site's root. It answers
+`/health` for the probes. A path without its trailing slash gets a 308
+to the path with it. Each response carries the security headers and
+the `content-security-policy` that `release.yml` passes.
+
+Each page and asset is served with `Cache-Control: no-cache`. The
+workflow keeps a file for a year only when its name ends in
+`.<hex>.min.js` or `.<hex>.min.css`, and Astro writes neither.
+
+Nothing in this repository applies the manifests. `dist/` is plain
+static files. Any web server can serve it.
