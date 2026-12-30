@@ -1,0 +1,98 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# The default for every job. The release and sign jobs alone write, because
+# validate runs the most third-party code.
+permissions:
+  contents: read
+
+# Two pushes to main inside one run's window would otherwise race for the same
+# version. Never cancel-in-progress: a canceled release can leave a version
+# pushed with its commit untagged.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+    permissions:
+      id-token: write
+      actions: write
+      contents: read
+
+  # Builds the site into a Caddy image, pushes the image and the manifests Flux
+  # applies to ghcr.io, signs the manifests keylessly as the shared workflow and
+  # tags the commit v<version>.
+  release:
+    needs: validate
+    uses: datapointchris/reusable-workflows/.github/workflows/static-site-release.yml@v1
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    with:
+      registry-path: ghcr.io/datapointchris/chris-birch
+      # The serving cluster admits this site's pods only at this uid.
+      run-as-user: 10057
+      prefix: /
+      # The shared workflow sets up uv alone, so the build runs on the Node
+      # the runner image carries.
+      build-command: npm ci --strict-allow-scripts && npm run build
+      site-path: dist/
+      # Google Fonts serves the picker's hosted fonts, and Astro inlines the
+      # first-paint script and component styles. The site runs no search, so
+      # the policy admits no WebAssembly or worker.
+      content-security-policy: >-
+        default-src 'self'; img-src 'self' data:; style-src 'self'
+        'unsafe-inline' https://fonts.googleapis.com; font-src 'self'
+        https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';
+        connect-src 'self'; frame-ancestors 'none'; base-uri 'self';
+        form-action 'self'
+
+  # The serving cluster verifies this job's signature. Its certificate names
+  # this file on main, which no run on another branch can claim. The shared
+  # workflow's signature names the shared file, which a run on any caller's
+  # branch carries too. The shared workflow tags the version, and this job
+  # signs it afterward, so the cluster keeps its last verified release until
+  # this job ends.
+  sign:
+    needs: release
+    if: needs.release.outputs.manifests != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - name: Install cosign
+        env:
+          COSIGN_VERSION: 3.1.7
+          COSIGN_SHA256: 51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/cosign" \
+            "https://github.com/sigstore/cosign/releases/download/v$COSIGN_VERSION/cosign-linux-amd64"
+          echo "$COSIGN_SHA256  $RUNNER_TEMP/bin/cosign" | sha256sum -c --quiet -
+          chmod 755 "$RUNNER_TEMP/bin/cosign"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # A re-run keeps a signature of this workflow that already verifies.
+      - name: Sign the manifests as this workflow on main
+        env:
+          MANIFESTS: ${{ needs.release.outputs.manifests }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cosign login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          verify=(cosign verify --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_WORKFLOW_REF"
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com "$MANIFESTS")
+          if "${verify[@]}" > /dev/null 2>&1; then
+            echo "$MANIFESTS already carries this workflow's signature"
+          else
+            cosign sign --yes "$MANIFESTS"
+            "${verify[@]}" > /dev/null
+          fi
+          echo "Signed \`$MANIFESTS\` keylessly, as \`$GITHUB_WORKFLOW_REF\`" >> "$GITHUB_STEP_SUMMARY"

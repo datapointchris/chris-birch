@@ -227,8 +227,8 @@ jobs:
           fi
 
 # > custom:after:all - the site build, on a pull request
-  # deploy.yml calls this workflow on a push to main and then builds the site
-  # itself, so this job runs only for a pull request. It sets its own
+  # release.yml calls this workflow on a push to main, and its release job
+  # builds the site, so this job runs only for a pull request. It sets its own
   # permissions because the workflow grants actions: write, and npm ci runs
   # dependency code.
   site-build:

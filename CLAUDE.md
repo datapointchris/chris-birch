@@ -25,8 +25,11 @@ than restating it here.
 - **Checks**: the build is the one gate on the code, and nothing
   type-checks it. README § "Checks — the build is the one gate on the
   code".
-- **Deployment**: `deploy.yml` validates, builds and uploads `dist/`.
-  README § "Deployment — the workflow ends at an artifact".
+- **Deployment**: `release.yml` validates, a shared workflow builds
+  `dist/` into a Caddy image and its manifests on ghcr, and its `sign`
+  job signs the manifests.
+  README § "Deployment — each push to `main` releases a signed Caddy
+  image".
 
 ## What README leaves out
 
@@ -35,10 +38,18 @@ than restating it here.
   pointing here. `BaseHead.astro` builds `<link rel="canonical">` from
   `site`, so changing it points every page away from the address those
   copies name.
-- **The deploy artifact's name is read outside this repo.** A receiver
-  is notified of a successful `deploy.yml` run, downloads the artifact
-  named `dist`, and copies it onto the server. Renaming the artifact
-  stops deploys while every check stays green.
+- **Three values in `release.yml` are read outside this repo.** The
+  cluster that serves the site reads each one:
+  - It pulls `ghcr.io/datapointchris/chris-birch/manifests`, so a new
+    `registry-path` leaves it on the last release.
+  - It verifies the signature that the `sign` job writes, whose
+    certificate names `.github/workflows/release.yml` on `main`. So a
+    renamed file, or a signature made anywhere else, fails
+    verification.
+  - It admits the site's pods only at uid 10057, so it refuses each
+    pod of a release with a new `run-as-user`.
+
+  Each change stops deploys while every check stays green.
 - **The source is indented with tabs**, as Astro's starter wrote it.
   The generated `.editorconfig` asks for two spaces in every file. No
   formatter settles it, so match the file being edited.
@@ -60,6 +71,10 @@ its entry in `fonts` in `src/scripts/preferences.ts`.
 No CSS `@import` loads a font, and no other file types a font host's
 URL. So a preconnect, a switch to self-hosting or a failure path goes
 in these two places.
+
+The `content-security-policy` in `release.yml` names both Google Fonts
+hosts. A font from any other host is blocked until that policy names
+it too.
 
 ## The hook and CI config are generated
 
