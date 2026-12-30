@@ -198,8 +198,13 @@ does each of these in turn:
   it to `ghcr.io/datapointchris/chris-birch/web`
 - pushes the Kubernetes Deployment and Service that run the image to
   `ghcr.io/datapointchris/chris-birch/manifests:<version>`
-- signs the manifests keylessly with the workflow's GitHub identity
+- signs the manifests keylessly with the shared workflow's identity
 - tags the commit `v<version>`
+
+Then `release.yml`'s `sign` job signs the same manifests keylessly
+again. That certificate names `release.yml` on `main`. A run on any
+other branch cannot claim it, so it is the signature the serving
+cluster verifies.
 
 The version is `1.<n>.0`, where `n` counts the commits on `main`'s
 first-parent line.

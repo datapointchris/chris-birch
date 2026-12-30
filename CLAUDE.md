@@ -25,8 +25,9 @@ than restating it here.
 - **Checks**: the build is the one gate on the code, and nothing
   type-checks it. README § "Checks — the build is the one gate on the
   code".
-- **Deployment**: `release.yml` validates, then a shared workflow
-  builds `dist/` into a signed Caddy image and its manifests on ghcr.
+- **Deployment**: `release.yml` validates, a shared workflow builds
+  `dist/` into a Caddy image and its manifests on ghcr, and its `sign`
+  job signs the manifests.
   README § "Deployment — each push to `main` releases a signed Caddy
   image".
 
@@ -41,8 +42,10 @@ than restating it here.
   cluster that serves the site reads each one:
   - It pulls `ghcr.io/datapointchris/chris-birch/manifests`, so a new
     `registry-path` leaves it on the last release.
-  - It verifies each signature against `static-site-release.yml@v1`,
-    so a new pin fails verification.
+  - It verifies the signature that the `sign` job writes, whose
+    certificate names `.github/workflows/release.yml` on `main`. So a
+    renamed file, or a signature made anywhere else, fails
+    verification.
   - It admits the site's pods only at uid 10057, so it refuses each
     pod of a release with a new `run-as-user`.
 
